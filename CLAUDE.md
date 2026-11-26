@@ -401,6 +401,7 @@ automated changelog generation. Interviewers recognise this pattern.
 [x] Cart to header icon (#19) — Stack above tabs, persistent CartHeaderIcon
 [x] Home/Profile restructure (#20) — Home is curated storefront, Profile is account dashboard (4 tabs)
 [x] expo-image + FlashList performance migration (#42) — AppImage wrapper, FlashList with extraData, padGridData utility
+[x] Restore configurator state (#49) — persisted snapshot store, Resume/Start fresh prompt, In Progress pill on recently viewed
 
 All core features complete. Update this checklist as new features are added.
 
@@ -531,7 +532,7 @@ These unblock the majority of the feature roadmap.
 8. Broadcast push notifications (#10) — new collections/fabrics announcements
 9. Guided measurements (#23) — important, larger effort
 10. Save full configurations (#22) — extends existing patterns
-11. Restore configurator state from recently viewed (#49) — extend recently viewed store
+11. ~~Restore configurator state from recently viewed (#49)~~ ✅ Done. Separate persisted `configuratorSnapshotStore` keyed by productId.
 
 > Running price in configurator (#25) — closed as won't-fix. Contradicts
 > the "no price anxiety" decision documented in `ReviewSummary.tsx`.
