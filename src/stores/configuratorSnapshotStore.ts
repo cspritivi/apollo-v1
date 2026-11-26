@@ -65,8 +65,6 @@ interface ConfiguratorSnapshotStore {
   getSnapshot: (productId: string) => ConfiguratorSnapshot | undefined;
   clearSnapshot: (productId: string) => void;
   clearAll: () => void;
-  /** Internal -- called by persist's onRehydrateStorage. Not for app code. */
-  _setHasHydrated: (value: boolean) => void;
 }
 
 // ============================================================================
@@ -117,8 +115,6 @@ export const useConfiguratorSnapshotStore = create<ConfiguratorSnapshotStore>()(
         }),
 
       clearAll: () => set({ snapshots: {} }),
-
-      _setHasHydrated: (value) => set({ hasHydrated: value }),
     }),
     {
       name: "configurator-snapshot-storage",
@@ -126,14 +122,18 @@ export const useConfiguratorSnapshotStore = create<ConfiguratorSnapshotStore>()(
       // Persist only the data. `hasHydrated` is derived from the rehydrate
       // lifecycle and must always start false on cold launch.
       partialize: (state) => ({ snapshots: state.snapshots }),
-      onRehydrateStorage: () => (rehydrated, error) => {
+      onRehydrateStorage: () => (_rehydrated, error) => {
         // Flip the gate even on error -- consumers should not block
         // forever if storage is unreadable; they will see an empty map
         // and proceed as if no snapshots existed.
         if (error) {
           // No console here -- Sentry (#36) will pick this up once wired.
         }
-        rehydrated?._setHasHydrated(true);
+        // On error persist passes `rehydrated` as undefined, so calling
+        // `rehydrated?._setHasHydrated` would silently skip the flip and
+        // leave the gate closed forever. Go through the store itself --
+        // safe here because this callback runs after `create` returns.
+        useConfiguratorSnapshotStore.setState({ hasHydrated: true });
       },
     },
   ),

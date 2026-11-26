@@ -59,6 +59,18 @@ describe("configuratorSnapshotStore", () => {
       expect(useConfiguratorSnapshotStore.getState().hasHydrated).toBe(true);
     });
 
+    it("flips hasHydrated to true even when storage read fails", async () => {
+      // On a storage error persist calls the rehydrate callback with
+      // state=undefined. The gate must still open, otherwise the
+      // configurator would sit on its loading view forever.
+      mockGetItem.mockRejectedValueOnce(new Error("storage unavailable"));
+
+      await useConfiguratorSnapshotStore.persist.rehydrate();
+
+      expect(useConfiguratorSnapshotStore.getState().hasHydrated).toBe(true);
+      expect(useConfiguratorSnapshotStore.getState().snapshots).toEqual({});
+    });
+
     it("loads persisted snapshots on rehydrate", async () => {
       const persisted = {
         state: {
