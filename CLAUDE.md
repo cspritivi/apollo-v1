@@ -410,8 +410,8 @@ All core features complete. Update this checklist as new features are added.
 Checked when work resumed after a long break, on
 `feature/restore-configurator-state-49` just before merging #76:
 
-- Type check clean; lint 0 errors (9 known warnings)
-- Unit and component tests: 295/295 passing
+- Type check clean; lint 0 errors (10 known warnings)
+- Unit and component tests: 298/298 passing
 - Maestro: all 24 flows in `.maestro/config.yaml` pass on an iPhone 15 Pro
   simulator. 22 passed in the full run; `review-edit-selection` and
   `restore-cold-start-notes` hit a Maestro driver error there and passed in a
