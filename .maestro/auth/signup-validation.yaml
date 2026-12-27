@@ -13,6 +13,8 @@ appId: com.apollo.tailor
 
 ---
 
+- runFlow: ../shared/start-signed-out.yaml
+
 # Navigate from login to sign-up screen
 - assertVisible: "Welcome Back"
 - tapOn: "Don't have an account? Sign Up"

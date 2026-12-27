@@ -1,0 +1,32 @@
+# ============================================================================
+# SHARED — OPEN A PRODUCT IN THE CONFIGURATOR WITH NO DRAFT (subflow)
+#
+# Usage:  - runFlow:
+#             file: ../shared/open-product-fresh.yaml
+#             env:
+#               PRODUCT: "Dress Shirt"
+#
+# Configurator drafts (#49) persist on the device across sign-out, so a
+# draft left by an earlier flow makes the catalog entry show the
+# "Resume your previous configuration?" prompt. Choosing Start fresh
+# deletes that draft, giving every flow the same starting point.
+# ============================================================================
+appId: com.apollo.tailor
+
+---
+
+- tapOn: "Products"
+- tapOn:
+    text: "${PRODUCT}.*"
+- extendedWaitUntil:
+    visible:
+      text: "Choose Fabric|Resume your previous configuration\\?"
+    timeout: 10000
+- runFlow:
+    when:
+      visible: "Resume your previous configuration\\?"
+    commands:
+      - tapOn: "Start fresh"
+- extendedWaitUntil:
+    visible: "Choose Fabric"
+    timeout: 10000

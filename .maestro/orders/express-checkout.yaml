@@ -23,36 +23,17 @@ appId: com.apollo.tailor
 
 ---
 
-# ---- AUTHENTICATE ----
-- assertVisible: "Welcome Back"
-- tapOn: "Email"
-- inputText: "cspritivi@gmail.com"
-- tapOn: "Password"
-- inputText: "test123456"
-- tapOn: "Sign In"
+- runFlow: ../shared/start-signed-out.yaml
 
-- tapOn:
-    text: "Not Now"
-    optional: true
+# ---- AUTHENTICATE ----
+- runFlow: ../shared/login.yaml
 
 
 # ---- NAVIGATE TO PRODUCTS TAB ----
-- tapOn: "Products"
-
-- extendedWaitUntil:
-    visible:
-      text: "Two-Piece Suit.*"
-    timeout: 10000
-
-# ---- CONFIGURE A PRODUCT (Two-Piece Suit) ----
-- tapOn:
-    text: "Two-Piece Suit.*"
-
-# Step 0: Fabric
-- extendedWaitUntil:
-    visible:
-      text: "Choose Fabric"
-    timeout: 10000
+- runFlow:
+    file: ../shared/open-product-fresh.yaml
+    env:
+      PRODUCT: "Two-Piece Suit"
 
 - tapOn:
     text: "Black Wool Crepe.*"
@@ -125,7 +106,7 @@ appId: com.apollo.tailor
     element:
       text: "Place Order Now"
     direction: DOWN
-    timeout: 5000
+    timeout: 20000
 
 # ---- EXPRESS CHECKOUT ----
 # Tap the express checkout link — this shows a confirmation dialog
@@ -167,9 +148,4 @@ appId: com.apollo.tailor
     timeout: 10000
 
 # ---- CLEANUP ----
-- tapOn: "Profile"
-- tapOn: "Sign Out"
-- extendedWaitUntil:
-    visible:
-      text: "Welcome Back"
-    timeout: 10000
+- runFlow: ../shared/logout.yaml

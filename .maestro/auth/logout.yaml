@@ -20,14 +20,9 @@ appId: com.apollo.tailor
 
 ---
 
-# Navigate to Profile screen where Sign Out lives (assumes user is already logged in)
-- tapOn: "Profile"
+# Sign in first so this flow can run on its own, in any order
+- runFlow: ../shared/start-signed-out.yaml
+- runFlow: ../shared/login.yaml
 
-# Tap sign out
-- tapOn: "Sign Out"
-
-# After sign-out, the auth gate in root layout redirects to login.
-- extendedWaitUntil:
-    visible:
-      text: "Welcome Back"
-    timeout: 10000
+# Sign out from Profile and confirm we land back on the login screen
+- runFlow: ../shared/logout.yaml

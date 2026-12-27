@@ -22,35 +22,20 @@ appId: com.apollo.tailor
 
 ---
 
-# ---- AUTHENTICATE ----
-- assertVisible: "Welcome Back"
-- tapOn: "Email"
-- inputText: "cspritivi@gmail.com"
-- tapOn: "Password"
-- inputText: "test123456"
-- tapOn: "Sign In"
+- runFlow: ../shared/start-signed-out.yaml
 
-- tapOn:
-    text: "Not Now"
-    optional: true
+# ---- AUTHENTICATE ----
+- runFlow: ../shared/login.yaml
+
+# Start from an empty cart, even if an earlier flow failed before cleaning up
+- runFlow: ../shared/empty-cart.yaml
 
 
 # ---- CONFIGURE AND ADD TO CART ----
-- tapOn: "Products"
-
-- extendedWaitUntil:
-    visible:
-      text: "Two-Piece Suit.*"
-    timeout: 10000
-
-- tapOn:
-    text: "Two-Piece Suit.*"
-
-# Step 0: Fabric
-- extendedWaitUntil:
-    visible:
-      text: "Choose Fabric"
-    timeout: 10000
+- runFlow:
+    file: ../shared/open-product-fresh.yaml
+    env:
+      PRODUCT: "Two-Piece Suit"
 
 - tapOn:
     text: "Black Wool Crepe.*"
@@ -168,9 +153,4 @@ appId: com.apollo.tailor
     timeout: 10000
 
 # ---- CLEANUP ----
-- tapOn: "Profile"
-- tapOn: "Sign Out"
-- extendedWaitUntil:
-    visible:
-      text: "Welcome Back"
-    timeout: 10000
+- runFlow: ../shared/logout.yaml

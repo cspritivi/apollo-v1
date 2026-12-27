@@ -1,0 +1,38 @@
+# ============================================================================
+# SHARED — RELAUNCH THE APP (subflow)
+#
+# Kills and relaunches the app (a real cold start: stores rehydrate from
+# AsyncStorage), then waits for either the login screen or the signed-in
+# tab bar.
+#
+# WHY THE RETRY:
+# Occasionally the dev client hangs on a black screen after Maestro's
+# stop/launch and never loads the bundle from Metro. A second relaunch
+# recovers it, so try once more before failing the flow.
+# ============================================================================
+appId: com.apollo.tailor
+
+---
+
+- launchApp:
+    stopApp: true
+# Don't read the screen while the app is still opening (see the script)
+- runScript: wait-for-launch.js
+- extendedWaitUntil:
+    visible:
+      text: "Welcome Back|Profile"
+    timeout: 30000
+    optional: true
+
+- runFlow:
+    when:
+      notVisible:
+        text: "Welcome Back|Profile"
+    commands:
+      - launchApp:
+          stopApp: true
+      - runScript: wait-for-launch.js
+      - extendedWaitUntil:
+          visible:
+            text: "Welcome Back|Profile"
+          timeout: 60000

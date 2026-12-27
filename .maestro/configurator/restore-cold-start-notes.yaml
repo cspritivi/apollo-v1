@@ -1,0 +1,76 @@
+# ============================================================================
+# CONFIGURATOR RESTORE (#49) — NOTES-ONLY DRAFT SURVIVES A COLD START
+#
+# A draft with only customer notes (no fabric or options) must still be
+# saved, and must survive killing the app: the snapshot store rehydrates
+# from AsyncStorage and the pill appears once hydration completes.
+# launchApp with stopApp (but no clearState) is a real cold start.
+# ============================================================================
+appId: com.apollo.tailor
+
+---
+
+- runFlow: ../shared/start-signed-out.yaml
+- runFlow: ../shared/login.yaml
+
+# ---- JUMP TO REVIEW, TYPE A NOTE, LEAVE ----
+- runFlow:
+    file: ../shared/open-product-fresh.yaml
+    env:
+      PRODUCT: "Trousers"
+- tapOn:
+    text: "Step 7: Review.*"
+- extendedWaitUntil:
+    visible: "Review Your Configuration"
+    timeout: 5000
+# " .+" matches the input (its label includes the placeholder), not the
+# "Notes for Tailor" heading. Centering matters: Maestro counts elements
+# behind the tab bar as visible, and a tap there switches tabs instead.
+- scrollUntilVisible:
+    element:
+      text: "Notes for tailor .+"
+    direction: DOWN
+    centerElement: true
+    timeout: 20000
+- tapOn: "Notes for tailor .+"
+- inputText: "Slightly longer inseam please"
+# No hideKeyboard: on iOS Maestro dismisses the keyboard by tapping/swiping
+# the screen, which here switched tabs and left the configurator mounted
+# (so no snapshot was saved). The header Back button sits above the
+# keyboard, so we can leave directly.
+- tapOn:
+    text: "Back"
+    index: 0
+- extendedWaitUntil:
+    visible: "Products"
+    timeout: 5000
+
+# ---- COLD START ----
+- runFlow: ../shared/relaunch.yaml
+- tapOn: "Home"
+
+- scrollUntilVisible:
+    element:
+      text: "Trousers, recently viewed, in progress"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Trousers, recently viewed, in progress"
+- extendedWaitUntil:
+    visible: "Review Your Configuration"
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      text: ".*Slightly longer inseam please.*"
+    direction: DOWN
+    timeout: 20000
+
+# ---- CLEANUP ----
+# Still inside the resumed configurator; relaunching gets us out from any step
+- runFlow: ../shared/relaunch.yaml
+# Leaving the configurator saved a draft; delete it
+- runFlow:
+    file: ../shared/discard-draft.yaml
+    env:
+      PRODUCT: "Trousers"
+
+- runFlow: ../shared/logout.yaml

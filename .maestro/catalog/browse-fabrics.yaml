@@ -28,24 +28,10 @@ appId: com.apollo.tailor
 
 ---
 
+- runFlow: ../shared/start-signed-out.yaml
+
 # Authenticate first (same as auth tests — catalog is behind auth gate)
-- assertVisible: "Welcome Back"
-- tapOn: "Email"
-- inputText: "cspritivi@gmail.com"
-- tapOn: "Password"
-- inputText: "test123456"
-- tapOn: "Sign In"
-
-# Dismiss iOS keychain prompt if it appears
-- tapOn:
-    text: "Not Now"
-    optional: true
-
-# Wait for auth to complete and home screen to load
-- extendedWaitUntil:
-    visible:
-      text: "You are logged in!"
-    timeout: 10000
+- runFlow: ../shared/login.yaml
 
 # Navigate to the Fabrics tab
 - tapOn: "Fabrics"
@@ -63,9 +49,4 @@ appId: com.apollo.tailor
     text: "Camel Wool Twill.*"
 
 # ---- CLEANUP: navigate to Profile and log out so the next test starts fresh ----
-- tapOn: "Profile"
-- tapOn: "Sign Out"
-- extendedWaitUntil:
-    visible:
-      text: "Welcome Back"
-    timeout: 10000
+- runFlow: ../shared/logout.yaml

@@ -24,37 +24,22 @@ appId: com.apollo.tailor
 
 ---
 
-# ---- AUTHENTICATE ----
-- assertVisible: "Welcome Back"
-- tapOn: "Email"
-- inputText: "cspritivi@gmail.com"
-- tapOn: "Password"
-- inputText: "test123456"
-- tapOn: "Sign In"
+- runFlow: ../shared/start-signed-out.yaml
 
-- tapOn:
-    text: "Not Now"
-    optional: true
+# ---- AUTHENTICATE ----
+- runFlow: ../shared/login.yaml
+
+# Start from an empty cart, even if an earlier flow failed before cleaning up
+- runFlow: ../shared/empty-cart.yaml
 
 
 # ===========================================================================
 # ITEM 1: TWO-PIECE SUIT
 # ===========================================================================
-- tapOn: "Products"
-
-- extendedWaitUntil:
-    visible:
-      text: "Two-Piece Suit.*"
-    timeout: 10000
-
-- tapOn:
-    text: "Two-Piece Suit.*"
-
-# Step 0: Fabric
-- extendedWaitUntil:
-    visible:
-      text: "Choose Fabric"
-    timeout: 10000
+- runFlow:
+    file: ../shared/open-product-fresh.yaml
+    env:
+      PRODUCT: "Two-Piece Suit"
 
 - tapOn:
     text: "Black Wool Crepe.*"
@@ -133,14 +118,13 @@ appId: com.apollo.tailor
 # ===========================================================================
 # ITEM 2: DRESS SHIRT
 # ===========================================================================
-- tapOn:
-    text: "Dress Shirt.*"
+# Shared step: clears any leftover draft so the Resume prompt can't block us
+- runFlow:
+    file: ../shared/open-product-fresh.yaml
+    env:
+      PRODUCT: "Dress Shirt"
 
-# Step 0: Fabric — pick a different fabric to distinguish items
-- extendedWaitUntil:
-    visible:
-      text: "Choose Fabric"
-    timeout: 10000
+# Fabric
 
 - tapOn:
     text: "Camel Wool Twill.*"
@@ -262,8 +246,4 @@ appId: com.apollo.tailor
     timeout: 10000
 
 # Already on Profile screen (where Sign Out lives)
-- tapOn: "Sign Out"
-- extendedWaitUntil:
-    visible:
-      text: "Welcome Back"
-    timeout: 10000
+- runFlow: ../shared/logout.yaml
