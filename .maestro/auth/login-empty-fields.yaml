@@ -9,6 +9,8 @@ appId: com.apollo.tailor
 
 ---
 
+- runFlow: ../shared/start-signed-out.yaml
+
 # Start on login screen
 - assertVisible: "Welcome Back"
 

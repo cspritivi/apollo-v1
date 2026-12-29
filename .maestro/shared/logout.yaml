@@ -1,0 +1,25 @@
+# ============================================================================
+# SHARED — LOG OUT (subflow)
+#
+# Sign Out sits below the My Orders list on Profile, so it is off-screen
+# once the test account has a few orders -- scroll to it instead of
+# assuming it is visible.
+# ============================================================================
+appId: com.apollo.tailor
+
+---
+
+- tapOn: "Profile"
+
+- scrollUntilVisible:
+    element:
+      text: "Sign Out"
+    direction: DOWN
+    timeout: 20000
+
+- tapOn: "Sign Out"
+
+- extendedWaitUntil:
+    visible:
+      text: "Welcome Back"
+    timeout: 10000

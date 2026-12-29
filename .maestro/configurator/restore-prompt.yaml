@@ -1,0 +1,54 @@
+# ============================================================================
+# CONFIGURATOR RESTORE (#49) — RESUME / START FRESH PROMPT
+#
+# Entering through the product catalog (not Recently Viewed) with a saved
+# draft asks the customer what to do. Resume restores the draft; Start
+# fresh resets the configurator AND deletes the draft, so the pill goes.
+# ============================================================================
+appId: com.apollo.tailor
+
+---
+
+- runFlow: ../shared/start-signed-out.yaml
+- runFlow: ../shared/login.yaml
+
+# ---- SAVE A FABRIC-ONLY DRAFT ----
+- runFlow:
+    file: ../shared/open-product-fresh.yaml
+    env:
+      PRODUCT: "Dress Shirt"
+- tapOn:
+    text: "Black Wool Crepe.*"
+# Cancel on step 1 is router.back(), so it saves the draft like any exit
+- tapOn: "Cancel configuration"
+
+# ---- RE-ENTER FROM CATALOG -> PROMPT -> RESUME ----
+- tapOn:
+    text: "Dress Shirt.*"
+- extendedWaitUntil:
+    visible: "Resume your previous configuration?"
+    timeout: 10000
+- tapOn: "Resume"
+- assertVisible: "Selected: Black Wool Crepe"
+- tapOn: "Cancel configuration"
+
+# ---- RE-ENTER -> PROMPT -> START FRESH ----
+- tapOn:
+    text: "Dress Shirt.*"
+- extendedWaitUntil:
+    visible: "Resume your previous configuration?"
+    timeout: 10000
+- tapOn: "Start fresh"
+- assertVisible: "Tap a fabric to select it"
+- tapOn: "Cancel configuration"
+
+# Start fresh deleted the draft: no pill on Home
+- tapOn: "Home"
+- scrollUntilVisible:
+    element:
+      text: "Dress Shirt, recently viewed"
+    direction: DOWN
+    timeout: 20000
+- assertNotVisible: "Dress Shirt, recently viewed, in progress"
+
+- runFlow: ../shared/logout.yaml

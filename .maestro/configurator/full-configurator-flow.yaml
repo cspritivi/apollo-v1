@@ -22,41 +22,16 @@ appId: com.apollo.tailor
 
 ---
 
+- runFlow: ../shared/start-signed-out.yaml
+
 # ---- AUTHENTICATE ----
-- assertVisible: "Welcome Back"
-- tapOn: "Email"
-- inputText: "cspritivi@gmail.com"
-- tapOn: "Password"
-- inputText: "test123456"
-- tapOn: "Sign In"
-
-- tapOn:
-    text: "Not Now"
-    optional: true
-
-- extendedWaitUntil:
-    visible:
-      text: "You are logged in!"
-    timeout: 10000
+- runFlow: ../shared/login.yaml
 
 # ---- NAVIGATE TO PRODUCTS TAB ----
-- tapOn: "Products"
-
-# Wait for product cards to load from Supabase
-- extendedWaitUntil:
-    visible:
-      text: "Two-Piece Suit.*"
-    timeout: 10000
-
-# ---- TAP A PRODUCT TO ENTER CONFIGURATOR ----
-- tapOn:
-    text: "Two-Piece Suit.*"
-
-# Wait for configurator to load (fabric step is first)
-- extendedWaitUntil:
-    visible:
-      text: "Choose Fabric"
-    timeout: 10000
+- runFlow:
+    file: ../shared/open-product-fresh.yaml
+    env:
+      PRODUCT: "Two-Piece Suit"
 
 # ---- STEP 0: FABRIC SELECTION ----
 - assertVisible: "Tap a fabric to select it"
@@ -157,12 +132,12 @@ appId: com.apollo.tailor
     element:
       text: "Estimated Total"
     direction: DOWN
-    timeout: 5000
+    timeout: 20000
 
 - assertVisible: "Price Breakdown"
 
-# Verify "Place Order" button is shown on the review step
-- assertVisible: "Place Order"
+# Verify the express checkout button is shown on the review step
+- assertVisible: "Place order now"
 
 # ---- CLEANUP ----
 # Jump back to fabric step (step 1 in progress bar) then Cancel out.
@@ -184,9 +159,10 @@ appId: com.apollo.tailor
     timeout: 5000
 
 # Navigate to Profile and log out
-- tapOn: "Profile"
-- tapOn: "Sign Out"
-- extendedWaitUntil:
-    visible:
-      text: "Welcome Back"
-    timeout: 10000
+# Leaving the configurator saved a draft; delete it
+- runFlow:
+    file: ../shared/discard-draft.yaml
+    env:
+      PRODUCT: "Two-Piece Suit"
+
+- runFlow: ../shared/logout.yaml

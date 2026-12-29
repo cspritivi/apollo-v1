@@ -11,3 +11,9 @@ appId: com.apollo.tailor
 - runFlow: skip-steps-and-review.yaml
 - runFlow: back-navigation.yaml
 - runFlow: review-edit-selection.yaml
+# Configurator restore (#49). These use the shared start-signed-out /
+# open-product-fresh subflows, so leftover drafts don't leak between them.
+- runFlow: restore-from-recently-viewed.yaml
+- runFlow: restore-prompt.yaml
+- runFlow: restore-cold-start-notes.yaml
+- runFlow: restore-cleared-on-add-to-cart.yaml

@@ -1,0 +1,75 @@
+# ============================================================================
+# CONFIGURATOR RESTORE (#49) — RESUME FROM RECENTLY VIEWED
+#
+# Leaving the configurator mid-flow saves a snapshot; Home's Recently Viewed
+# card then shows an "In Progress" pill, and tapping it restores the exact
+# step and selections with no prompt (resume="1" route param).
+#
+# The pill is asserted through the card's accessibility label
+# ("..., recently viewed, in progress") because the Pressable groups child
+# text on iOS -- the pill's own Text node is invisible to Maestro.
+# ============================================================================
+appId: com.apollo.tailor
+
+---
+
+- runFlow: ../shared/start-signed-out.yaml
+- runFlow: ../shared/login.yaml
+
+# ---- BUILD A PARTIAL CONFIGURATION ----
+- runFlow:
+    file: ../shared/open-product-fresh.yaml
+    env:
+      PRODUCT: "Dress Shirt"
+- tapOn:
+    text: "Black Wool Crepe.*"
+- tapOn: "Next"
+- extendedWaitUntil:
+    visible: "Choose Collar Style"
+    timeout: 5000
+- tapOn:
+    text: "Cutaway.*"
+- tapOn: "Next"
+- extendedWaitUntil:
+    visible: "Choose Cuff Style"
+    timeout: 5000
+
+# ---- LEAVE (header back -> configurator unmounts -> snapshot saved) ----
+- tapOn:
+    text: "Back"
+    index: 0
+- extendedWaitUntil:
+    visible: "Products"
+    timeout: 5000
+
+# ---- PILL ON HOME ----
+- tapOn: "Home"
+- scrollUntilVisible:
+    element:
+      text: "Dress Shirt, recently viewed, in progress"
+    direction: DOWN
+    timeout: 20000
+
+# ---- RESUME: lands on the saved step, no prompt ----
+- tapOn: "Dress Shirt, recently viewed, in progress"
+- extendedWaitUntil:
+    visible: "Choose Cuff Style"
+    timeout: 10000
+- assertNotVisible: "Resume your previous configuration?"
+
+# Earlier selections came back with it
+- tapOn: "Go to previous step"
+- assertVisible: "Selected: Cutaway"
+- tapOn: "Go to previous step"
+- assertVisible: "Selected: Black Wool Crepe"
+
+# ---- CLEANUP ----
+# Still inside the resumed configurator; relaunching gets us out from any step
+- runFlow: ../shared/relaunch.yaml
+# Leaving the configurator saved a draft; delete it
+- runFlow:
+    file: ../shared/discard-draft.yaml
+    env:
+      PRODUCT: "Dress Shirt"
+
+- runFlow: ../shared/logout.yaml

@@ -23,23 +23,17 @@ appId: com.apollo.tailor
 
 ---
 
-# ---- AUTHENTICATE ----
-- assertVisible: "Welcome Back"
-- tapOn: "Email"
-- inputText: "cspritivi@gmail.com"
-- tapOn: "Password"
-- inputText: "test123456"
-- tapOn: "Sign In"
+- runFlow: ../shared/start-signed-out.yaml
 
-- tapOn:
-    text: "Not Now"
-    optional: true
+# ---- AUTHENTICATE ----
+- runFlow: ../shared/login.yaml
 
 - tapOn: "Profile"
 
 
 # ---- NAVIGATE TO SAVED FABRICS ----
-- tapOn: "Saved Fabrics"
+# iOS reads the whole row as one label ("Saved Fabrics, ›"), hence ".*"
+- tapOn: "Saved Fabrics.*"
 
 # Verify Saved Fabrics screen loaded — either the list or empty state
 - extendedWaitUntil:
@@ -54,18 +48,14 @@ appId: com.apollo.tailor
 # pop Stack screens on iOS in Expo Go — tap the header button directly.
 - tapOn: "Back"
 
-# Verify we're back on the Profile screen by checking for content that only
-# exists on the Profile dashboard (Sign Out button + Saved Fabrics nav button).
+# "My Orders" only appears on the Profile dashboard, so it confirms we are back.
+# Not "Sign Out": that can be off-screen below the orders list.
 - extendedWaitUntil:
     visible:
-      text: "Sign Out"
+      text: "My Orders"
     timeout: 5000
 
-- assertVisible: "Saved Fabrics"
+- assertVisible: "Saved Fabrics.*"
 
 # ---- CLEANUP ----
-- tapOn: "Sign Out"
-- extendedWaitUntil:
-    visible:
-      text: "Welcome Back"
-    timeout: 10000
+- runFlow: ../shared/logout.yaml

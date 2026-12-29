@@ -1,0 +1,36 @@
+# ============================================================================
+# MAESTRO WORKSPACE — which flows `maestro test .maestro` runs
+#
+# WHY A CONFIG INSTEAD OF ONE BIG all.yaml WITH runFlow:
+# Starting Maestro takes minutes, so everything should share one startup.
+# A single all.yaml would do that too, but it stops at the first failure.
+# Listed here, each flow is its own test: one can fail and the rest still run.
+#
+# NOT INCLUDED (on purpose): orders/ creates real orders in Supabase, and
+# alterations/ needs the test account to have a DELIVERED order.
+# ============================================================================
+flows:
+  - "auth/login-success.yaml"
+  - "auth/login-empty-fields.yaml"
+  - "auth/login-invalid-credentials.yaml"
+  - "auth/logout.yaml"
+  - "auth/navigate-login-signup.yaml"
+  - "auth/signup-validation.yaml"
+  - "catalog/browse-fabrics.yaml"
+  - "catalog/fabric-detail-modal.yaml"
+  - "catalog/pull-to-refresh.yaml"
+  - "catalog/color-filter.yaml"
+  - "catalog/save-fabric.yaml"
+  - "catalog/save-from-modal.yaml"
+  - "catalog/saved-fabrics-screen.yaml"
+  - "configurator/full-configurator-flow.yaml"
+  - "configurator/skip-steps-and-review.yaml"
+  - "configurator/back-navigation.yaml"
+  - "configurator/review-edit-selection.yaml"
+  - "configurator/restore-from-recently-viewed.yaml"
+  - "configurator/restore-prompt.yaml"
+  - "configurator/restore-cold-start-notes.yaml"
+  - "configurator/restore-cleared-on-add-to-cart.yaml"
+  - "navigation/saved-fabrics-back.yaml"
+  - "navigation/tab-state-preservation.yaml"
+  - "navigation/cart-header-icon.yaml"

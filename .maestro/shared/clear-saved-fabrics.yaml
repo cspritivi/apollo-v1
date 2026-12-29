@@ -1,0 +1,46 @@
+# ============================================================================
+# SHARED — REMOVE ALL SAVED FABRICS (subflow)
+#
+# Starts signed in, with the tab bar visible. Ends on Profile.
+#
+# WHY: saved fabrics live in Supabase, so they outlast sign-out, relaunch and
+# even a reinstall. One flow failing after "Save" would make the next ones
+# fail too, because they expect to start with nothing saved.
+# ============================================================================
+appId: com.apollo.tailor
+
+---
+
+- tapOn: "Profile"
+# ".*" because iOS reads the whole row as one label: "Saved Fabrics, ›"
+- tapOn: "Saved Fabrics.*"
+
+# Edit only appears when there is something to remove
+- extendedWaitUntil:
+    visible: "No saved fabrics|Edit"
+    timeout: 10000
+- runFlow:
+    when:
+      visible: "Edit"
+    commands:
+      - tapOn: "Edit"
+      - extendedWaitUntil:
+          visible: "Remove .* from saved"
+          timeout: 5000
+      - repeat:
+          times: 30
+          while:
+            visible: "Remove .* from saved"
+          commands:
+            - tapOn:
+                text: "Remove .* from saved"
+                index: 0
+
+- extendedWaitUntil:
+    visible: "No saved fabrics"
+    timeout: 10000
+
+- tapOn: "Back"
+- extendedWaitUntil:
+    visible: "My Orders"
+    timeout: 5000

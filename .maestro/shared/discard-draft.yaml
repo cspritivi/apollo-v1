@@ -1,0 +1,26 @@
+# ============================================================================
+# SHARED — DISCARD A CONFIGURATOR DRAFT (subflow)
+#
+# Usage:  - runFlow:
+#             file: ../shared/discard-draft.yaml
+#             env:
+#               PRODUCT: "Dress Shirt"
+#
+# Starts and ends on the Products list.
+#
+# WHY: leaving the configurator saves a draft on the device (#49), even via
+# Cancel. Opening the product, choosing Start fresh and cancelling with
+# nothing selected deletes it, so the flow leaves no "In Progress" pill.
+# ============================================================================
+appId: com.apollo.tailor
+
+---
+
+- runFlow:
+    file: open-product-fresh.yaml
+    env:
+      PRODUCT: "${PRODUCT}"
+- tapOn: "Cancel configuration"
+- extendedWaitUntil:
+    visible: "${PRODUCT}.*"
+    timeout: 5000

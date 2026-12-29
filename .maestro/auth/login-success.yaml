@@ -19,6 +19,9 @@ appId: com.apollo.tailor
 
 ---
 
+# Relaunch, signing out first if an earlier flow left a session
+- runFlow: ../shared/start-signed-out.yaml
+
 # The app should start on the login screen (auth gate redirects unauthenticated users)
 - assertVisible: "Welcome Back"
 - assertVisible: "Sign in to your account"
@@ -38,10 +41,12 @@ appId: com.apollo.tailor
     text: "Not Now"
     optional: true  # In case the prompt doesn't appear (e.g., already saved)
 
-# After successful login, the root layout's onAuthStateChange listener
-# detects the new session and redirects to the home screen.
-# We verify we've landed on the authenticated home screen.
+# The Profile tab only exists behind auth, so it proves the redirect happened
+# without depending on screen copy that changes with redesigns.
 - extendedWaitUntil:
     visible:
-      text: "You are logged in!"
-    timeout: 10000  # Allow time for the auth round-trip to Supabase
+      text: "Profile"
+    timeout: 15000
+
+# Leave the app signed out for the next flow
+- runFlow: ../shared/logout.yaml

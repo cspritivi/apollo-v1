@@ -20,38 +20,16 @@ appId: com.apollo.tailor
 
 ---
 
+- runFlow: ../shared/start-signed-out.yaml
+
 # ---- AUTHENTICATE ----
-- assertVisible: "Welcome Back"
-- tapOn: "Email"
-- inputText: "cspritivi@gmail.com"
-- tapOn: "Password"
-- inputText: "test123456"
-- tapOn: "Sign In"
-
-- tapOn:
-    text: "Not Now"
-    optional: true
-
-- extendedWaitUntil:
-    visible:
-      text: "You are logged in!"
-    timeout: 10000
+- runFlow: ../shared/login.yaml
 
 # ---- NAVIGATE TO CONFIGURATOR WITH TROUSERS ----
-- tapOn: "Products"
-
-- extendedWaitUntil:
-    visible:
-      text: "Trousers.*"
-    timeout: 10000
-
-- tapOn:
-    text: "Trousers.*"
-
-- extendedWaitUntil:
-    visible:
-      text: "Choose Fabric"
-    timeout: 10000
+- runFlow:
+    file: ../shared/open-product-fresh.yaml
+    env:
+      PRODUCT: "Trousers"
 
 # ---- SELECT FABRIC AND ADVANCE ----
 - tapOn:
@@ -138,9 +116,10 @@ appId: com.apollo.tailor
       text: "Trousers.*"
     timeout: 5000
 
-- tapOn: "Profile"
-- tapOn: "Sign Out"
-- extendedWaitUntil:
-    visible:
-      text: "Welcome Back"
-    timeout: 10000
+# Leaving the configurator saved a draft; delete it
+- runFlow:
+    file: ../shared/discard-draft.yaml
+    env:
+      PRODUCT: "Trousers"
+
+- runFlow: ../shared/logout.yaml

@@ -1,0 +1,88 @@
+# ============================================================================
+# CONFIGURATOR RESTORE (#49) — ADD TO CART CONSUMES THE DRAFT
+#
+# Once a configuration goes into the cart, its draft is cleared so the
+# Recently Viewed card stops showing "In Progress".
+# ============================================================================
+appId: com.apollo.tailor
+
+---
+
+- runFlow: ../shared/start-signed-out.yaml
+- runFlow: ../shared/login.yaml
+
+# ---- CONFIGURE TROUSERS FULLY, LEAVING MIDWAY ONCE ----
+- runFlow:
+    file: ../shared/open-product-fresh.yaml
+    env:
+      PRODUCT: "Trousers"
+- tapOn:
+    text: "Black Wool Crepe.*"
+- tapOn: "Next"
+- extendedWaitUntil:
+    visible: "Choose Fit Style"
+    timeout: 5000
+- tapOn:
+    text: "Regular Fit.*"
+- tapOn:
+    text: "Back"
+    index: 0
+
+# Draft exists -> pill shows
+- tapOn: "Home"
+- scrollUntilVisible:
+    element:
+      text: "Trousers, recently viewed, in progress"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Trousers, recently viewed, in progress"
+- extendedWaitUntil:
+    visible: "Choose Fit Style"
+    timeout: 10000
+
+- tapOn: "Next"
+- extendedWaitUntil:
+    visible: "Choose Pleat Style"
+    timeout: 5000
+- tapOn:
+    text: "Double Pleat.*"
+- tapOn: "Next"
+- extendedWaitUntil:
+    visible: "Choose Hem Style"
+    timeout: 5000
+- tapOn:
+    text: "Cuffed Hem.*"
+- tapOn: "Next"
+- extendedWaitUntil:
+    visible: "Choose Pocket Style"
+    timeout: 5000
+- tapOn:
+    text: "Slant Pocket.*"
+- tapOn: "Next"
+- extendedWaitUntil:
+    visible: "Choose Waistband Style"
+    timeout: 5000
+- tapOn:
+    text: "Standard Waistband.*"
+- tapOn: "Next"
+- extendedWaitUntil:
+    visible: "Review Your Configuration"
+    timeout: 5000
+
+# ---- ADD TO CART -> DRAFT CLEARED ----
+- tapOn: "Add to cart"
+- extendedWaitUntil:
+    visible: "Added to cart"
+    timeout: 5000
+
+- tapOn: "Home"
+- scrollUntilVisible:
+    element:
+      text: "Trousers, recently viewed"
+    direction: DOWN
+    timeout: 20000
+- assertNotVisible: "Trousers, recently viewed, in progress"
+
+# ---- CLEANUP: the cart survives sign-out, so empty it here ----
+- runFlow: ../shared/empty-cart.yaml
+- runFlow: ../shared/logout.yaml

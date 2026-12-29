@@ -401,8 +401,31 @@ automated changelog generation. Interviewers recognise this pattern.
 [x] Cart to header icon (#19) — Stack above tabs, persistent CartHeaderIcon
 [x] Home/Profile restructure (#20) — Home is curated storefront, Profile is account dashboard (4 tabs)
 [x] expo-image + FlashList performance migration (#42) — AppImage wrapper, FlashList with extraData, padGridData utility
+[x] Restore configurator state (#49) — persisted snapshot store, Resume/Start fresh prompt, In Progress pill on recently viewed
 
 All core features complete. Update this checklist as new features are added.
+
+### Last known good state — 27 December 2026
+
+Checked when work resumed after a long break, on
+`feature/restore-configurator-state-49` just before merging #76:
+
+- Type check clean; lint 0 errors (10 known warnings)
+- Unit and component tests: 298/298 passing
+- Maestro: all 24 flows in `.maestro/config.yaml` pass on an iPhone 15 Pro
+  simulator. 22 passed in the full run; `review-edit-selection` and
+  `restore-cold-start-notes` hit a Maestro driver error there and passed in a
+  re-run once `wait-for-launch.js` was added.
+- **Not run:** `orders/` (creates real orders in Supabase) and `alterations/`
+  (needs a DELIVERED order). Both were moved to the shared steps, so expect
+  to check them on their next run.
+
+**Xcode 27:** `npm run ios` fails on Expo SDK 54, because Xcode 27 replaced
+Simulator.app with Device Hub. Until Expo is upgraded (SDK 57+), run
+`npm start` and open the installed dev build with:
+```bash
+xcrun simctl openurl booted "exp+apollo-v1://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081"
+```
 
 ---
 
@@ -447,23 +470,28 @@ for `"Fabrics"` will fail.
 
 ### Test Isolation
 
-Each Maestro test must leave the app in a clean state for the next test.
-Every test should end with:
-```yaml
-# Navigate home and log out
-- tapOn: "Home"
-- tapOn: "Sign Out"
-- extendedWaitUntil:
-    visible:
-      text: "Welcome Back"
-    timeout: 10000
-```
+Every flow leaves the app as it found it. Reusable steps live in
+`.maestro/shared/`; use them instead of copying login/logout blocks:
 
-This ensures the next test starts from the login screen with no active session.
+- `start-signed-out.yaml` then `login.yaml` — start of every signed-in flow
+- `open-product-fresh.yaml` — open a product without the Resume prompt
+- `empty-cart.yaml`, `clear-saved-fabrics.yaml`, `discard-draft.yaml` — cleanup
+- `logout.yaml` — end of every signed-in flow
+
+**Signing out does not reset everything.** The cart and configurator drafts
+are stored on the device, and saved fabrics in Supabase, so flows must clean
+those up themselves. Flows that depend on an empty cart or no saved fabrics
+also run the cleanup step at the start, because a flow that fails halfway
+never reaches its own cleanup.
+
+Run the suite with `bash .maestro/run.sh` (list of flows: `.maestro/config.yaml`).
+
+**Scrolling:** Maestro counts elements behind the tab bar as visible. Add
+`centerElement: true` to `scrollUntilVisible` when the next step taps the element.
 
 ### Test File Conventions
 - File names: `kebab-case.yaml` (e.g., `browse-fabrics.yaml`)
-- Each test authenticates from scratch (login → action → logout)
+- Each test authenticates from scratch (login → action → cleanup → logout)
 - Use `extendedWaitUntil` with timeouts for async operations (auth, data loading)
 - Use `optional: true` for dismissing system prompts (e.g., iOS keychain)
 
@@ -531,7 +559,7 @@ These unblock the majority of the feature roadmap.
 8. Broadcast push notifications (#10) — new collections/fabrics announcements
 9. Guided measurements (#23) — important, larger effort
 10. Save full configurations (#22) — extends existing patterns
-11. Restore configurator state from recently viewed (#49) — extend recently viewed store
+11. ~~Restore configurator state from recently viewed (#49)~~ ✅ Done. Separate persisted `configuratorSnapshotStore` keyed by productId.
 
 > Running price in configurator (#25) — closed as won't-fix. Contradicts
 > the "no price anxiety" decision documented in `ReviewSummary.tsx`.

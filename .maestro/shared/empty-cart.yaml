@@ -1,0 +1,43 @@
+# ============================================================================
+# SHARED — EMPTY THE CART (subflow)
+#
+# Starts signed in, on any screen with the cart icon. Ends on that screen.
+#
+# WHY: the cart is stored on the device and survives sign-out and relaunch,
+# so logging out does NOT reset it. Flows that touch the cart run this
+# - at the start, in case an earlier flow failed before its own cleanup
+# - at the end, if they put something in the cart
+# ============================================================================
+appId: com.apollo.tailor
+
+---
+
+# The toast covers the header and blocks taps on the cart icon
+- extendedWaitUntil:
+    notVisible: "Added to cart"
+    timeout: 5000
+
+- tapOn:
+    id: "cart-header-icon"
+- extendedWaitUntil:
+    visible: "Your cart is empty|Remove .* from cart"
+    timeout: 10000
+
+# "times" is a safety limit so a broken remove button can't loop forever
+- repeat:
+    times: 20
+    while:
+      visible: "Remove .* from cart"
+    commands:
+      - tapOn:
+          text: "Remove .* from cart"
+          index: 0
+
+- extendedWaitUntil:
+    visible: "Your cart is empty"
+    timeout: 5000
+
+- tapOn: "Back"
+- extendedWaitUntil:
+    visible: "Profile"
+    timeout: 5000

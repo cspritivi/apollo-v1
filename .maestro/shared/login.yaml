@@ -1,0 +1,28 @@
+# ============================================================================
+# SHARED — LOG IN AS THE E2E TEST USER (subflow)
+#
+# Expects the "Welcome Back" login screen. Ends signed in, on whichever
+# tab the app opens to (currently Fabrics). Waits for the "Profile" tab,
+# which only exists behind auth, rather than screen copy that changes
+# with redesigns.
+# ============================================================================
+appId: com.apollo.tailor
+
+---
+
+- assertVisible: "Welcome Back"
+- tapOn: "Email"
+- inputText: "cspritivi@gmail.com"
+- tapOn: "Password"
+- inputText: "test123456"
+- tapOn: "Sign In"
+
+# iOS "Save Password?" keychain prompt
+- tapOn:
+    text: "Not Now"
+    optional: true
+
+- extendedWaitUntil:
+    visible:
+      text: "Profile"
+    timeout: 15000

@@ -24,17 +24,10 @@ appId: com.apollo.tailor
 
 ---
 
-# ---- AUTHENTICATE ----
-- assertVisible: "Welcome Back"
-- tapOn: "Email"
-- inputText: "cspritivi@gmail.com"
-- tapOn: "Password"
-- inputText: "test123456"
-- tapOn: "Sign In"
+- runFlow: ../shared/start-signed-out.yaml
 
-- tapOn:
-    text: "Not Now"
-    optional: true
+# ---- AUTHENTICATE ----
+- runFlow: ../shared/login.yaml
 
 - tapOn: "Profile"
 
@@ -47,7 +40,7 @@ appId: com.apollo.tailor
     element:
       text: "View All Orders"
     direction: DOWN
-    timeout: 5000
+    timeout: 20000
 
 - tapOn: "View All Orders"
 
@@ -64,7 +57,7 @@ appId: com.apollo.tailor
     element:
       text: ".*DELIVERED.*"
     direction: DOWN
-    timeout: 10000
+    timeout: 20000
 
 - tapOn:
     text: ".*DELIVERED.*"
@@ -81,7 +74,7 @@ appId: com.apollo.tailor
     element:
       text: "Request Alteration"
     direction: DOWN
-    timeout: 5000
+    timeout: 20000
 
 - tapOn: "Request Alteration"
 
@@ -138,7 +131,7 @@ appId: com.apollo.tailor
     element:
       text: "Alterations"
     direction: DOWN
-    timeout: 5000
+    timeout: 20000
 
 # Verify the alteration description appears in the list
 - assertVisible:
@@ -150,7 +143,7 @@ appId: com.apollo.tailor
     element:
       text: ".*REQUESTED.*"
     direction: DOWN
-    timeout: 5000
+    timeout: 20000
 
 # ---- CLEANUP ----
 # Navigate back to Profile and sign out
@@ -169,8 +162,4 @@ appId: com.apollo.tailor
     timeout: 5000
 
 # Already on Profile screen (where Sign Out lives)
-- tapOn: "Sign Out"
-- extendedWaitUntil:
-    visible:
-      text: "Welcome Back"
-    timeout: 10000
+- runFlow: ../shared/logout.yaml

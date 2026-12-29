@@ -1,0 +1,22 @@
+# ============================================================================
+# SHARED — START SIGNED OUT (subflow, not a standalone test)
+#
+# Relaunches the app and signs out if a previous flow left a session.
+#
+# WHY NOT launchApp { clearState: true }:
+# Wiping app data also wipes the Expo dev client's settings, so it boots
+# into the dev launcher and then shows its developer-menu onboarding sheet
+# over the app -- and Maestro cannot see or dismiss that sheet. Instead we
+# keep app data and reset only what the flows depend on: the session here,
+# and leftover configurator drafts via open-product-fresh.yaml.
+# ============================================================================
+appId: com.apollo.tailor
+
+---
+
+- runFlow: relaunch.yaml
+
+- runFlow:
+    when:
+      visible: "Profile"
+    file: logout.yaml
